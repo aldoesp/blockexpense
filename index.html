@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BlockExpense - Gestionnaire de dépenses personnel avec interface blockchain">
+    <meta name="theme-color" content="#2c3e50">
+    <title>BlockExpense - Gestionnaire de Dépenses</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Page de connexion -->
+    <div class="auth-container" id="loginPage">
+        <div class="auth-form">
+            <h1><i class="fas fa-coins"></i> BlockExpense</h1>
+            <input type="text" id="username" placeholder="Nom d'utilisateur">
+            <input type="password" id="password" placeholder="Mot de passe">
+            <button id="loginBtn">Se connecter</button>
+            <div class="auth-switch">
+                Pas de compte ? <a id="showRegister">Créer un compte</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page d'inscription -->
+    <div class="auth-container" id="registerPage" style="display: none;">
+        <div class="auth-form">
+            <h1><i class="fas fa-coins"></i> Créer un compte</h1>
+            <input type="text" id="newUsername" placeholder="Nom d'utilisateur">
+            <input type="email" id="newEmail" placeholder="Adresse email">
+            <input type="password" id="newPassword" placeholder="Mot de passe">
+            <input type="password" id="confirmPassword" placeholder="Confirmer le mot de passe">
+            
+            <div class="setup-section">
+                <h3><i class="fas fa-cog"></i> Configuration Initiale des Comptes</h3>
+                
+                <div class="setup-grid">
+                    <div class="setup-item">
+                        <label for="initialPersonal"><i class="fas fa-wallet"></i> Compte Personnel (€)</label>
+                        <input type="number" id="initialPersonal" placeholder="0" min="0" value="500">
+                    </div>
+                    <div class="setup-item">
+                        <label for="initialGeneral"><i class="fas fa-piggy-bank"></i> Compte Général (€)</label>
+                        <input type="number" id="initialGeneral" placeholder="0" min="0" value="1000">
+                    </div>
+                    <div class="setup-item">
+                        <label for="initialCredits"><i class="fas fa-hand-holding-usd"></i> Créances (€)</label>
+                        <input type="number" id="initialCredits" placeholder="0" min="0" value="0">
+                    </div>
+                    <div class="setup-item">
+                        <label for="initialDebts"><i class="fas fa-credit-card"></i> Dettes (€)</label>
+                        <input type="number" id="initialDebts" placeholder="0" min="0" value="0">
+                    </div>
+                </div>
+                <div class="setup-info">
+                    <i class="fas fa-info-circle"></i> Ces valeurs initialiseront vos comptes. Vous pourrez les modifier plus tard.
+                </div>
+            </div>
+            
+            <button id="registerBtn">Créer mon compte</button>
+            <div class="auth-switch">
+                Déjà un compte ? <a id="showLogin">Se connecter</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application principale -->
+    <div class="app-container container" id="appPage">
+        <header>
+            <div class="logo">
+                <i class="fas fa-coins"></i>
+                <h1>BlockExpense</h1>
+            </div>
+            <div class="user-info">
+                <span id="welcomeUser">Bienvenue, Utilisateur</span>
+                <button id="logoutBtn">Déconnexion</button>
+            </div>
+        </header>
+
+        <section class="accounts-section">
+            <div class="account-card personal">
+                <h3><i class="fas fa-wallet"></i> Compte Personnel</h3>
+                <div class="balance" id="personalBalance">0 €</div>
+                <p>Argent pour les dépenses personnelles</p>
+            </div>
+            <div class="account-card general">
+                <h3><i class="fas fa-piggy-bank"></i> Compte Général</h3>
+                <div class="balance" id="generalBalance">0 €</div>
+                <p>Argent pour les dépenses constantes</p>
+            </div>
+            <div class="account-card credits">
+                <h3><i class="fas fa-hand-holding-usd"></i> Créances</h3>
+                <div class="balance" id="creditsBalance">0 €</div>
+                <p>Argent que l'on vous doit</p>
+            </div>
+            <div class="account-card debts">
+                <h3><i class="fas fa-credit-card"></i> Dettes</h3>
+                <div class="balance" id="debtsBalance">0 €</div>
+                <p>Argent que vous devez</p>
+            </div>
+        </section>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="transactions">Transactions</div>
+            <div class="tab" data-tab="credits">Créances & Dettes</div>
+        </div>
+
+        <!-- Onglet Transactions -->
+        <div class="tab-content active" id="transactionsTab">
+            <section class="add-form">
+                <h2><i class="fas fa-plus-circle"></i> Ajouter une transaction</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="transactionType">Type</label>
+                        <select id="transactionType">
+                            <option value="income">Recette</option>
+                            <option value="expense">Dépense</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="transactionAccount">Compte</label>
+                        <select id="transactionAccount">
+                            <option value="personal">Compte Personnel</option>
+                            <option value="general">Compte Général</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="transactionAmount">Montant (€)</label>
+                        <input type="number" id="transactionAmount" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="transactionDescription">Description</label>
+                        <input type="text" id="transactionDescription" placeholder="Description de la transaction">
+                    </div>
+                </div>
+                <div class="form-buttons">
+                    <button class="btn-income" id="addIncomeBtn"><i class="fas fa-plus"></i> Ajouter Recette</button>
+                    <button class="btn-expense" id="addExpenseBtn"><i class="fas fa-minus"></i> Ajouter Dépense</button>
+                </div>
+            </section>
+
+            <section class="blocks-section">
+                <h2><i class="fas fa-cubes"></i> Historique des transactions</h2>
+                <div class="blocks-container" id="blocksContainer">
+                    <!-- Les blocs de transactions seront ajoutés ici dynamiquement -->
+                </div>
+            </section>
+        </div>
+
+        <!-- Onglet Créances & Dettes -->
+        <div class="tab-content" id="creditsTab">
+            <section class="add-form">
+                <h2><i class="fas fa-exchange-alt"></i> Gérer les créances et dettes</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="creditDebtType">Type</label>
+                        <select id="creditDebtType">
+                            <option value="credit">Créance (on vous doit)</option>
+                            <option value="debt">Dette (vous devez)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="creditDebtAmount">Montant (€)</label>
+                        <input type="number" id="creditDebtAmount" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="creditDebtPerson">Personne</label>
+                        <input type="text" id="creditDebtPerson" placeholder="Nom de la personne">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="creditDebtDescription">Description</label>
+                        <input type="text" id="creditDebtDescription" placeholder="Description de la créance/dette">
+                    </div>
+                </div>
+                <div class="form-buttons">
+                    <button class="btn-credit" id="addCreditBtn"><i class="fas fa-hand-holding-usd"></i> Ajouter Créance</button>
+                    <button class="btn-debt" id="addDebtBtn"><i class="fas fa-credit-card"></i> Ajouter Dette</button>
+                </div>
+            </section>
+
+            <section class="blocks-section">
+                <h2><i class="fas fa-list"></i> Liste des créances et dettes</h2>
+                <div class="blocks-container" id="creditsDebtsContainer">
+                    <!-- Les créances et dettes seront ajoutées ici dynamiquement -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modal de remboursement -->
+    <div class="modal" id="repayModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-money-bill-wave"></i> Enregistrer un remboursement</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-form">
+                <div class="form-group">
+                    <label for="repayAmount">Montant remboursé (€)</label>
+                    <input type="number" id="repayAmount" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="repayAccount">Compte utilisé</label>
+                    <select id="repayAccount">
+                        <option value="personal">Compte Personnel</option>
+                        <option value="general">Compte Général</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="repayDescription">Description du remboursement</label>
+                    <input type="text" id="repayDescription" placeholder="Description du remboursement">
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-repay" id="confirmRepayBtn"><i class="fas fa-check"></i> Confirmer le remboursement</button>
+                    <button class="btn-expense" id="cancelRepayBtn">Annuler</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
